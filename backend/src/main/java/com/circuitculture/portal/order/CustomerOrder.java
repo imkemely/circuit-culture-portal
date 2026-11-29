@@ -14,6 +14,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -29,6 +30,9 @@ import java.util.List;
 @Table(name = "customer_orders")
 public class CustomerOrder {
 
+    /** Florida default rate, the same as TAX_RATE in frontend/src/lib/pricing.js. */
+    private static final BigDecimal TAX_RATE = new BigDecimal("0.07");
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -39,6 +43,13 @@ public class CustomerOrder {
     private String customerName;
     private String email;
     private String shippingAddress;
+
+    @Enumerated(EnumType.STRING)
+    private ShippingMethod shippingMethod;
+
+    private BigDecimal subtotal;
+    private BigDecimal shippingCost;
+    private BigDecimal tax;
     private BigDecimal total;
 
     @Enumerated(EnumType.STRING)
@@ -56,20 +67,28 @@ public class CustomerOrder {
         // required by JPA
     }
 
-    public CustomerOrder(String orderNumber, String customerName, String email, String shippingAddress) {
+    public CustomerOrder(String orderNumber, String customerName, String email, String shippingAddress,
+                         ShippingMethod shippingMethod) {
         this.orderNumber = orderNumber;
         this.customerName = customerName;
         this.email = email;
         this.shippingAddress = shippingAddress;
-        this.total = BigDecimal.ZERO;
+        this.shippingMethod = shippingMethod;
+        this.subtotal = BigDecimal.ZERO;
+        this.shippingCost = shippingMethod.getCost();
+        this.tax = BigDecimal.ZERO;
+        this.total = shippingCost;
         this.status = OrderStatus.CONFIRMED;
         this.createdAt = LocalDateTime.now();
     }
 
-    /** Adds a line to the order and keeps the total in sync. */
+    /** Adds a line to the order and keeps the subtotal, tax and total in sync. */
     public void addItem(OrderItem item) {
         items.add(item);
-        total = total.add(item.getLineTotal());
+        subtotal = subtotal.add(item.getLineTotal());
+        // Tax applies to the items only, not to shipping.
+        tax = subtotal.multiply(TAX_RATE).setScale(2, RoundingMode.HALF_UP);
+        total = subtotal.add(shippingCost).add(tax);
     }
 
     public Long getId() {
@@ -90,6 +109,22 @@ public class CustomerOrder {
 
     public String getShippingAddress() {
         return shippingAddress;
+    }
+
+    public ShippingMethod getShippingMethod() {
+        return shippingMethod;
+    }
+
+    public BigDecimal getSubtotal() {
+        return subtotal;
+    }
+
+    public BigDecimal getShippingCost() {
+        return shippingCost;
+    }
+
+    public BigDecimal getTax() {
+        return tax;
     }
 
     public BigDecimal getTotal() {

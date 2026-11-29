@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { SHIPPING_METHODS } from '../lib/pricing'
 import './Confirmation.css'
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
@@ -92,7 +93,19 @@ function Confirmation() {
         </tbody>
         <tfoot>
           <tr>
-            <td colSpan={4}>Order total</td>
+            <td colSpan={4}>Subtotal</td>
+            <td>{money.format(order.subtotal)}</td>
+          </tr>
+          <tr>
+            <td colSpan={4}>Shipping ({SHIPPING_METHODS[order.shippingMethod].label})</td>
+            <td>{money.format(order.shippingCost)}</td>
+          </tr>
+          <tr>
+            <td colSpan={4}>Tax</td>
+            <td>{money.format(order.tax)}</td>
+          </tr>
+          <tr className="confirmation-total">
+            <td colSpan={4}>Total</td>
             <td>{money.format(order.total)}</td>
           </tr>
         </tfoot>

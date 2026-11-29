@@ -51,6 +51,7 @@ function toBackendOrder(request) {
     email: request.email,
     shippingAddress: address,
     cardNumber: request.payment.cardNumber,
+    shippingMethod: request.shippingMethod,
     items: request.items.map((i) => ({
       productId: i.productId,
       productName: i.productName,

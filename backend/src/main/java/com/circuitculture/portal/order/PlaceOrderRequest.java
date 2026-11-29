@@ -19,6 +19,7 @@ public record PlaceOrderRequest(
         @NotBlank @Email String email,
         @NotBlank String shippingAddress,
         @NotBlank String cardNumber,
+        ShippingMethod shippingMethod, // optional, STANDARD if left out
         @NotEmpty List<@Valid Item> items) {
 
     /** One cart line being ordered. */
