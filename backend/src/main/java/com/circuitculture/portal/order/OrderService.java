@@ -3,6 +3,7 @@ package com.circuitculture.portal.order;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 
@@ -44,7 +45,8 @@ public class OrderService {
                 generateOrderNumber(),
                 request.customerName(),
                 request.email(),
-                request.shippingAddress());
+                request.shippingAddress(),
+                Objects.requireNonNullElse(request.shippingMethod(), ShippingMethod.STANDARD));
 
         for (PlaceOrderRequest.Item item : request.items()) {
             order.addItem(new OrderItem(

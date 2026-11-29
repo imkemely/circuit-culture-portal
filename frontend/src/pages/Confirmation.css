@@ -44,8 +44,12 @@
 }
 
 .confirmation-items tfoot td {
-  font-weight: bold;
   border-bottom: none;
+}
+
+.confirmation-items .confirmation-total td {
+  font-weight: bold;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
 }
 
 .confirmation-error {
